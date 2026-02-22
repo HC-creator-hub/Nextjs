@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Primary SEO -->
+<title>Next.js Stack Builder — Generate Boilerplate for Any Tech Stack</title>
+<meta name="description" content="Select your packages — Next.js 15, Tailwind v4, shadcn/ui, Auth.js, Prisma, Drizzle — and instantly generate exact setup commands. No Googling, no guessing.">
+<meta name="keywords" content="Next.js 15 boilerplate, Next.js shadcn tailwind template, Next.js Auth.js setup, nextjs drizzle prisma boilerplate, nextjs starter commands generator">
+
+<!-- Open Graph (Facebook / LinkedIn share) -->
+<meta property="og:title" content="Next.js Stack Builder — Boilerplate Generator">
+<meta property="og:description" content="Tick the packages you need. Get exact setup commands instantly. Next.js 15 + shadcn + Auth.js + Drizzle + more.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hc-creator-hub.github.io/Nextjs/">
+<meta property="og:image" content="https://hc-creator-hub.github.io/Nextjs/favicon.ico">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Next.js Stack Builder — Instant Boilerplate Generator">
+<meta name="twitter:description" content="Select Next.js 15, shadcn/ui, Auth.js v5, Drizzle, Prisma — get exact setup commands in seconds.">
+<meta name="twitter:image" content="https://hc-creator-hub.github.io/Nextjs/favicon.ico">
+
+<!-- Canonical -->
+<link rel="canonical" href="https://hc-creator-hub.github.io/Nextjs/">
+
+<!-- Robots -->
+<meta name="robots" content="index, follow">
+
+<!-- Schema.org structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Next.js Stack Builder",
+  "description": "Interactive boilerplate generator for Next.js 15, Astro, Remix with packages like shadcn, Auth.js, Drizzle, Prisma",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web",
+  "offers": { "@type": "Offer", "price": "0" }
+}
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --green: #10b981;
+    --red: #ef4444;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.15;
+  }
+  .glow-blob.one { width: 500px; height: 500px; background: var(--accent); top: -150px; left: -100px; }
+  .glow-blob.two { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; right: -100px; }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,182,212,0.2));
+    border: 1px solid rgba(124,58,237,0.4);
+    color: var(--accent2);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #e8e8f0 30%, var(--accent) 70%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .panel-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+  }
+
+  .panel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .panel-body { padding: 16px 20px; }
+
+  /* Section label */
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 16px 0 8px;
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  /* Checkbox items */
+  .option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    font-size: 12px;
+    background: transparent;
+  }
+
+  .option:hover { border-color: var(--accent); background: rgba(124,58,237,0.05); }
+
+  .option.checked {
+    border-color: var(--accent);
+    background: rgba(124,58,237,0.12);
+  }
+
+  .option.checked .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  /* Framework select */
+  .fw-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 0;
+  }
+
+  .fw-btn {
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    text-align: center;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+
+  .fw-btn:hover { border-color: var(--accent2); color: var(--text); }
+  .fw-btn.active { border-color: var(--accent2); color: var(--accent2); background: rgba(6,182,212,0.1); }
+  .fw-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  /* Generate button */
+  .generate-btn {
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--accent), #5b21b6);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .generate-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .generate-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(124,58,237,0.4); }
+  .generate-btn:hover::before { opacity: 1; }
+  .generate-btn:active { transform: translateY(0); }
+
+  /* Output panel - full width */
+  .output-panel {
+    grid-column: 1 / -1;
+    animation: fadeUp 0.5s 0.2s ease both;
+  }
+
+  .code-area {
+    position: relative;
+  }
+
+  pre {
+    background: #080810;
+    padding: 20px;
+    border-radius: 0 0 6px 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    min-height: 120px;
+    color: #a8b5c8;
+    border: none;
+    white-space: pre;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 6px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    z-index: 2;
+  }
+
+  .copy-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .copy-btn.copied { border-color: var(--green); color: var(--green); }
+
+  /* Syntax colors */
+  .c-comment { color: #4a5568; }
+  .c-cmd { color: var(--accent2); }
+  .c-key { color: var(--accent); }
+  .c-str { color: var(--accent3); }
+  .c-val { color: var(--green); }
+  .c-head { color: var(--text); font-weight: 600; }
+  .c-dim { color: var(--muted); }
+
+  /* Stats bar */
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    padding: 10px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .stat { display: flex; align-items: center; gap: 6px; }
+  .stat-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .tag-new { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+  .tag-beta { background: rgba(245,158,11,0.15); color: var(--accent3); border: 1px solid rgba(245,158,11,0.3); }
+</style>
+</head>
+<body>
+
+<div class="glow-blob one"></div>
+<div class="glow-blob two"></div>
+
+<div class="container">
+  <header>
+    <div class="badge">⚡ Dev Tools</div>
+    <h1>Stack Builder</h1>
+    <p class="subtitle">Generate exact boilerplate for your Next.js setup — zero Googling</p>
+  </header>
+
+  <div class="layout">
+
+    <!-- Left: Framework & Config -->
+    <div class="panel" style="animation-delay:0.1s">
+      <div class="panel-header">
+        <div class="panel-dot" style="background:#7c3aed"></div>
+        <span class="panel-title">Framework</span>
+      </div>
+      <div class="panel-body">
+        <div class="section-label">Base Framework</div>
+        <div class="fw-grid">
+          <div class="fw-btn active" data-fw="nextjs15" onclick="selectFW(this)">
+            <span class="fw-icon">▲</span>Next.js 15
+          </div>
+          <div class="fw-btn" data-fw="nextjs14" onclick="selectFW(this)">
+            <span class="fw-icon">▲</span>Next.js 14
+          </div>
+          <div class="fw-btn" data-fw="astro" onclick="selectFW(this)">
+            <span class="fw-icon">🚀</span>Astro 5
+          </div>
+          <div class="fw-btn" data-fw="remix" onclick="selectFW(this)">
+            <span class="fw-icon">💿</span>Remix v2
+          </div>
+          <div class="fw-btn" data-fw="vite" onclick="selectFW(this)">
+            <span class="fw-icon">⚡</span>Vite + React
+          </div>
+          <div class="fw-btn" data-fw="nuxt" onclick="selectFW(this)">
+            <span class="fw-icon">💚</span>Nuxt 3
+          </div>
+        </div>
+
+        <div class="section-label" style="margin-top:16px">TypeScript</div>
+        <div class="option-grid" style="grid-template-columns:1fr">
+          <div class="option checked" data-key="typescript" onclick="toggle(this)">
+            <div class="dot"></div>TypeScript <span class="tag tag-new" style="margin-left:auto">Recommended</span>
+          </div>
+        </div>
+
+        <div class="section-label">Package Manager</div>
+        <div class="option-grid">
+          <div class="option checked" data-key="pnpm" onclick="selectPkg(this)"><div class="dot"></div>pnpm</div>
+          <div class="option" data-key="npm" onclick="selectPkg(this)"><div class="dot"></div>npm</div>
+          <div class="option" data-key="bun" onclick="selectPkg(this)"><div class="dot"></div>bun <span class="tag tag-beta" style="margin-left:auto">fast</span></div>
+          <div class="option" data-key="yarn" onclick="selectPkg(this)"><div class="dot"></div>yarn</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Packages -->
+    <div class="panel" style="animation-delay:0.15s">
+      <div class="panel-header">
+        <div class="panel-dot" style="background:#06b6d4"></div>
+        <span class="panel-title">Packages & Integrations</span>
+      </div>
+      <div class="panel-body">
+        <div class="section-label">UI & Styling</div>
+        <div class="option-grid">
+          <div class="option checked" data-key="tailwind" onclick="toggle(this)"><div class="dot"></div>Tailwind v4</div>
+          <div class="option" data-key="shadcn" onclick="toggle(this)"><div class="dot"></div>shadcn/ui</div>
+          <div class="option" data-key="framer" onclick="toggle(this)"><div class="dot"></div>Framer Motion</div>
+          <div class="option" data-key="lucide" onclick="toggle(this)"><div class="dot"></div>Lucide Icons</div>
+        </div>
+
+        <div class="section-label">Authentication</div>
+        <div class="option-grid">
+          <div class="option" data-key="authjs" onclick="toggle(this)"><div class="dot"></div>Auth.js v5 <span class="tag tag-new" style="margin-left:auto">new</span></div>
+          <div class="option" data-key="clerk" onclick="toggle(this)"><div class="dot"></div>Clerk</div>
+          <div class="option" data-key="nextauth" onclick="toggle(this)"><div class="dot"></div>NextAuth v4</div>
+          <div class="option" data-key="lucia" onclick="toggle(this)"><div class="dot"></div>Lucia</div>
+        </div>
+
+        <div class="section-label">Database & ORM</div>
+        <div class="option-grid">
+          <div class="option" data-key="prisma" onclick="toggle(this)"><div class="dot"></div>Prisma</div>
+          <div class="option" data-key="drizzle" onclick="toggle(this)"><div class="dot"></div>Drizzle ORM</div>
+          <div class="option" data-key="supabase" onclick="toggle(this)"><div class="dot"></div>Supabase</div>
+          <div class="option" data-key="planetscale" onclick="toggle(this)"><div class="dot"></div>PlanetScale</div>
+        </div>
+
+        <div class="section-label">Other</div>
+        <div class="option-grid">
+          <div class="option" data-key="trpc" onclick="toggle(this)"><div class="dot"></div>tRPC v11</div>
+          <div class="option" data-key="zod" onclick="toggle(this)"><div class="dot"></div>Zod</div>
+          <div class="option" data-key="reactquery" onclick="toggle(this)"><div class="dot"></div>TanStack Query</div>
+          <div class="option" data-key="zustand" onclick="toggle(this)"><div class="dot"></div>Zustand</div>
+          <div class="option" data-key="sentry" onclick="toggle(this)"><div class="dot"></div>Sentry</div>
+          <div class="option" data-key="storybook" onclick="toggle(this)"><div class="dot"></div>Storybook</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Output panel -->
+    <div class="panel output-panel">
+      <div class="panel-header">
+        <div class="panel-dot" style="background:#f59e0b"></div>
+        <span class="panel-title">Generated Boilerplate</span>
+        <span class="tag tag-new" style="margin-left:auto">Live Preview</span>
+      </div>
+      <div class="code-area">
+        <button class="copy-btn" onclick="copyCode()">Copy</button>
+        <pre id="output"><!-- will be filled by JS --></pre>
+      </div>
+      <div class="stats-bar" id="stats-bar">
+        <span class="stat"><span class="stat-dot" style="background:#7c3aed"></span><span id="stat-pkgs">2 packages</span></span>
+        <span class="stat"><span class="stat-dot" style="background:#06b6d4"></span><span id="stat-steps">3 steps</span></span>
+        <span class="stat"><span class="stat-dot" style="background:#10b981"></span><span id="stat-fw">Next.js 15 · pnpm · TypeScript</span></span>
+      </div>
+    </div>
+
+    <!-- Generate button row -->
+    <div style="grid-column: 1 / -1;">
+      <button class="generate-btn" onclick="generate()">⚡ Generate Boilerplate</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let state = {
+  fw: 'nextjs15',
+  pkg: 'pnpm',
+  typescript: true,
+  tailwind: true,
+  shadcn: false,
+  framer: false,
+  lucide: false,
+  authjs: false,
+  clerk: false,
+  nextauth: false,
+  lucia: false,
+  prisma: false,
+  drizzle: false,
+  supabase: false,
+  planetscale: false,
+  trpc: false,
+  zod: false,
+  reactquery: false,
+  zustand: false,
+  sentry: false,
+  storybook: false,
+};
+
+function selectFW(el) {
+  document.querySelectorAll('.fw-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  state.fw = el.dataset.fw;
+  generate();
+}
+
+function selectPkg(el) {
+  document.querySelectorAll('[data-key="pnpm"],[data-key="npm"],[data-key="bun"],[data-key="yarn"]').forEach(b => {
+    b.classList.remove('checked');
+    b.querySelector('.dot').style.background = 'var(--border)';
+    b.querySelector('.dot').style.boxShadow = '';
+  });
+  el.classList.add('checked');
+  el.querySelector('.dot').style.background = 'var(--accent)';
+  el.querySelector('.dot').style.boxShadow = '0 0 8px var(--accent)';
+  state.pkg = el.dataset.key;
+  generate();
+}
+
+function toggle(el) {
+  const key = el.dataset.key;
+  state[key] = !state[key];
+  if (state[key]) {
+    el.classList.add('checked');
+  } else {
+    el.classList.remove('checked');
+    el.querySelector('.dot').style.background = '';
+    el.querySelector('.dot').style.boxShadow = '';
+  }
+  generate();
+}
+
+const pkgCmd = {
+  pnpm: { add: 'pnpm add', dev: 'pnpm add -D', create: 'pnpm create', dlx: 'pnpm dlx', run: 'pnpm' },
+  npm:  { add: 'npm install', dev: 'npm install -D', create: 'npm create', dlx: 'npx', run: 'npm run' },
+  bun:  { add: 'bun add', dev: 'bun add -d', create: 'bun create', dlx: 'bunx', run: 'bun' },
+  yarn: { add: 'yarn add', dev: 'yarn add -D', create: 'yarn create', dlx: 'yarn dlx', run: 'yarn' },
+};
+
+const fwCreate = {
+  nextjs15: (p,ts) => `${p.create} next-app@latest my-app --turbo${ts?' --typescript':''} --tailwind --eslint --app --src-dir --import-alias "@/*"`,
+  nextjs14: (p,ts) => `${p.create} next-app@latest my-app${ts?' --typescript':''} --tailwind --eslint --app --src-dir`,
+  astro:    (p,ts) => `${p.create} astro@latest my-app -- --template minimal${ts?' --typescript strict':''}`,
+  remix:    (p,ts) => `${p.create} remix@latest my-app`,
+  vite:     (p,ts) => `${p.create} vite@latest my-app -- --template ${ts?'react-ts':'react'}`,
+  nuxt:     (p,ts) => `${p.dlx} nuxi@latest init my-app`,
+};
+
+function h(cls, text) {
+  return `<span class="${cls}">${text}</span>`;
+}
+
+function generate() {
+  const p = pkgCmd[state.pkg];
+  const ts = state.typescript;
+  const fw = state.fw;
+
+  let lines = [];
+  let pkgCount = 0;
+  let stepCount = 1;
+
+  // Step 1: Create project
+  lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+  lines.push(h('c-comment', `# STEP 1 — Create Project`));
+  lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+  lines.push(h('c-cmd', fwCreate[fw](p, ts)));
+  lines.push(h('c-cmd', `cd my-app`));
+  lines.push('');
+
+  // Step 2: Tailwind v4 (if not next.js which includes it)
+  let devPkgs = [];
+  let deps = [];
+
+  if (state.tailwind && (fw === 'astro' || fw === 'remix' || fw === 'vite' || fw === 'nuxt')) {
+    devPkgs.push('tailwindcss@next @tailwindcss/vite');
+    pkgCount += 2;
+  }
+
+  if (state.framer) { deps.push('framer-motion'); pkgCount++; }
+  if (state.lucide) { deps.push('lucide-react'); pkgCount++; }
+  if (state.clerk)  { deps.push('@clerk/nextjs'); pkgCount++; }
+  if (state.nextauth) { deps.push('next-auth'); pkgCount++; }
+  if (state.lucia)  { deps.push('lucia oslo'); pkgCount += 2; }
+  if (state.prisma) { devPkgs.push('prisma'); deps.push('@prisma/client'); pkgCount += 2; }
+  if (state.drizzle){ deps.push('drizzle-orm'); devPkgs.push('drizzle-kit'); pkgCount += 2; }
+  if (state.supabase){ deps.push('@supabase/supabase-js @supabase/ssr'); pkgCount += 2; }
+  if (state.planetscale){ deps.push('@planetscale/database'); pkgCount++; }
+  if (state.trpc)   { deps.push('@trpc/server @trpc/client @trpc/next @trpc/react-query'); pkgCount += 4; }
+  if (state.zod)    { deps.push('zod'); pkgCount++; }
+  if (state.reactquery){ deps.push('@tanstack/react-query'); pkgCount++; }
+  if (state.zustand){ deps.push('zustand'); pkgCount++; }
+  if (state.sentry) { deps.push('@sentry/nextjs'); pkgCount++; }
+  if (state.storybook) { devPkgs.push('@storybook/nextjs'); pkgCount++; }
+
+  if (deps.length || devPkgs.length) {
+    stepCount++;
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-comment', `# STEP ${stepCount} — Install Packages`));
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    if (deps.length)    lines.push(h('c-cmd', `${p.add} ${deps.join(' ')}`));
+    if (devPkgs.length) lines.push(h('c-cmd', `${p.dev} ${devPkgs.join(' ')}`));
+    lines.push('');
+  }
+
+  // shadcn init
+  if (state.shadcn) {
+    stepCount++;
+    pkgCount++;
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-comment', `# STEP ${stepCount} — Initialize shadcn/ui`));
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-cmd', `${p.dlx} shadcn@latest init`));
+    lines.push(h('c-dim', `# Then add components:`));
+    lines.push(h('c-cmd', `${p.dlx} shadcn@latest add button card input dialog`));
+    lines.push('');
+  }
+
+  // Auth.js v5 special
+  if (state.authjs) {
+    stepCount++;
+    pkgCount++;
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-comment', `# STEP ${stepCount} — Setup Auth.js v5`));
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-cmd', `${p.add} next-auth@beta`));
+    lines.push(h('c-dim', `# Create auth.ts in project root:`));
+    lines.push('');
+    lines.push(h('c-dim', `# src/auth.ts`));
+    lines.push(h('c-key', `import`) + ' NextAuth ' + h('c-key', 'from') + ' ' + h('c-str', '"next-auth"'));
+    lines.push(h('c-key', `import`) + ' GitHub ' + h('c-key', 'from') + ' ' + h('c-str', '"next-auth/providers/github"'));
+    lines.push('');
+    lines.push(h('c-key', 'export const') + ' { ' + h('c-val', 'handlers') + ', ' + h('c-val', 'signIn') + ', ' + h('c-val', 'signOut') + ', ' + h('c-val', 'auth') + ' } = NextAuth({');
+    lines.push('  ' + h('c-key', 'providers') + ': [GitHub()],');
+    lines.push('})');
+    lines.push('');
+    lines.push(h('c-dim', `# src/app/api/auth/[...nextauth]/route.ts`));
+    lines.push(h('c-key', 'export') + ' { ' + h('c-val', 'GET') + ', ' + h('c-val', 'POST') + ' } ' + h('c-key', 'from') + ' ' + h('c-str', '"@/auth"'));
+    lines.push('');
+  }
+
+  // Prisma setup
+  if (state.prisma) {
+    stepCount++;
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-comment', `# STEP ${stepCount} — Initialize Prisma`));
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-cmd', `${p.dlx} prisma init --datasource-provider postgresql`));
+    lines.push(h('c-dim', `# Edit prisma/schema.prisma, then:`));
+    lines.push(h('c-cmd', `${p.dlx} prisma migrate dev --name init`));
+    lines.push(h('c-cmd', `${p.dlx} prisma generate`));
+    lines.push('');
+  }
+
+  // Drizzle setup
+  if (state.drizzle) {
+    stepCount++;
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-comment', `# STEP ${stepCount} — Configure Drizzle ORM`));
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-dim', `# drizzle.config.ts`));
+    lines.push(h('c-key', 'import') + ' { defineConfig } ' + h('c-key', 'from') + ' ' + h('c-str', '"drizzle-kit"'));
+    lines.push(h('c-key', 'export default') + ' defineConfig({');
+    lines.push('  ' + h('c-key', 'schema') + ': ' + h('c-str', '"./src/db/schema.ts"') + ',');
+    lines.push('  ' + h('c-key', 'out') + ': ' + h('c-str', '"./drizzle"') + ',');
+    lines.push('  ' + h('c-key', 'dialect') + ': ' + h('c-str', '"postgresql"') + ',');
+    lines.push('})');
+    lines.push('');
+  }
+
+  // Sentry setup
+  if (state.sentry) {
+    stepCount++;
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-comment', `# STEP ${stepCount} — Sentry Setup`));
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-cmd', `${p.dlx} @sentry/wizard@latest -i nextjs`));
+    lines.push('');
+  }
+
+  // Storybook
+  if (state.storybook) {
+    stepCount++;
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-comment', `# STEP ${stepCount} — Storybook`));
+    lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+    lines.push(h('c-cmd', `${p.dlx} storybook@latest init`));
+    lines.push('');
+  }
+
+  // Env template
+  stepCount++;
+  lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+  lines.push(h('c-comment', `# STEP ${stepCount} — Environment Variables (.env.local)`));
+  lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+  if (state.authjs)     lines.push(h('c-key', 'AUTH_SECRET') + h('c-dim', '=') + h('c-str', '"your-secret-here"  # npx auth secret'));
+  if (state.clerk)      lines.push(h('c-key', 'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY') + h('c-dim', '=') + h('c-str', '"pk_..."'));
+  if (state.clerk)      lines.push(h('c-key', 'CLERK_SECRET_KEY') + h('c-dim', '=') + h('c-str', '"sk_..."'));
+  if (state.prisma||state.drizzle) lines.push(h('c-key', 'DATABASE_URL') + h('c-dim', '=') + h('c-str', '"postgresql://user:pass@host:5432/db"'));
+  if (state.supabase)   lines.push(h('c-key', 'NEXT_PUBLIC_SUPABASE_URL') + h('c-dim', '=') + h('c-str', '"https://xxx.supabase.co"'));
+  if (state.supabase)   lines.push(h('c-key', 'NEXT_PUBLIC_SUPABASE_ANON_KEY') + h('c-dim', '=') + h('c-str', '"your-anon-key"'));
+  if (state.sentry)     lines.push(h('c-key', 'SENTRY_DSN') + h('c-dim', '=') + h('c-str', '"https://xxx@sentry.io/xxx"'));
+  lines.push('');
+
+  // Start
+  lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+  lines.push(h('c-comment', `# START`));
+  lines.push(h('c-comment', `# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`));
+  lines.push(h('c-cmd', `${p.run} dev`));
+
+  document.getElementById('output').innerHTML = lines.join('\n');
+
+  // Stats
+  const fwLabels = { nextjs15:'Next.js 15', nextjs14:'Next.js 14', astro:'Astro 5', remix:'Remix v2', vite:'Vite + React', nuxt:'Nuxt 3' };
+  document.getElementById('stat-pkgs').textContent = `${pkgCount} packages`;
+  document.getElementById('stat-steps').textContent = `${stepCount} steps`;
+  document.getElementById('stat-fw').textContent = `${fwLabels[fw]} · ${state.pkg}${ts ? ' · TS' : ''}`;
+}
+
+function copyCode() {
+  const pre = document.getElementById('output');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Auto-generate on load
+generate();
+</script>
+</body>
+</html>
